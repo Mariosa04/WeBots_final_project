@@ -36,8 +36,8 @@ WorldInfo {
   ]
 }
 Viewpoint {
-  orientation 0.10981900576158556 -0.8953371393826371 -0.4316378028111687 5.729425102222775
-  position -4.783869897628975 -0.4730481473029954 2.0977317208687554
+  orientation -0.4549694610736368 0.18813182650478835 0.8704074938477591 2.4506342452897867
+  position 5.146761804811648 -2.7830578523302627 10.924638303657375
 }
 TexturedBackground {
 }
@@ -61,13 +61,15 @@ RectangleArena {
 }
 Youbot {
   translation 1.12 -0.15 0.12
+  controller "Kuka_1"
 }
 Youbot {
   translation -1.34 -0.31 0.12
   name "youBot(1)"
+  controller "Kuka_2"
 }
 WoodenBox {
-  translation 0 0 0.2
+  translation 0 0 0.15
   size 1.3 1.3 0.3
 }
 Group {
@@ -86,10 +88,40 @@ Group {
           }
         }
       ]
-      name "TILE_1"
+      name "cube_1"
+      boundingObject Box {
+        size 0.05 0.05 0.05
+      }
+      physics Physics {
+        density -1
+        mass 0.05
+      }
     }
     Solid {
       translation -2.15 -0.6 0.025
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 0 1
+            roughness 1
+            metalness 0
+          }
+          geometry Box {
+            size 0.05 0.05 0.05
+          }
+        }
+      ]
+      name "cube_2"
+      boundingObject Box {
+        size 0.05 0.05 0.05
+      }
+      physics Physics {
+        density -1
+        mass 0.05
+      }
+    }
+    Solid {
+      translation -2.15 -0.9 0.025
       children [
         Shape {
           appearance PBRAppearance {
@@ -102,10 +134,17 @@ Group {
           }
         }
       ]
-      name "TILE_2"
+      name "cube_3"
+      boundingObject Box {
+        size 0.05 0.05 0.05
+      }
+      physics Physics {
+        density -1
+        mass 0.05
+      }
     }
     Solid {
-      translation -2.15 -0.9 0.025
+      translation -2.15 -1.2 0.025
       children [
         Shape {
           appearance PBRAppearance {
@@ -118,30 +157,21 @@ Group {
           }
         }
       ]
-      name "TILE_3"
-    }
-    Solid {
-      translation -2.15 -1.2 0.025
-      children [
-        Shape {
-          appearance PBRAppearance {
-            baseColor 0 0 0.8
-            roughness 1
-            metalness 0
-          }
-          geometry Box {
-            size 0.05 0.05 0.05
-          }
-        }
-      ]
-      name "TILE_4"
+      name "cube_4"
+      boundingObject Box {
+        size 0.05 0.05 0.05
+      }
+      physics Physics {
+        density -1
+        mass 0.05
+      }
     }
   ]
 }
 Group {
   children [
     Solid {
-      translation -2.15 -0.3 0.025
+      translation -2.23 1.11 0.001
       children [
         Shape {
           appearance PBRAppearance {
@@ -150,59 +180,127 @@ Group {
             metalness 0
           }
           geometry Box {
-            size 0.05 0.05 0.05
+            size 0.15 0.15 0.002
           }
         }
       ]
       name "TILE_1(1)"
     }
     Solid {
-      translation -2.15 -0.6 0.025
+      translation -2.23 0.87 0.001
       children [
         Shape {
           appearance PBRAppearance {
-            baseColor 1 0 0
+            baseColor 1 1 0
             roughness 1
             metalness 0
           }
           geometry Box {
-            size 0.05 0.05 0.05
+            size 0.15 0.15 0.002
           }
         }
       ]
-      name "TILE_2(1)"
+      name "TILE_1(2)"
     }
     Solid {
-      translation -2.15 -0.9 0.025
+      translation -2.23 0.63 0.001
       children [
         Shape {
           appearance PBRAppearance {
-            baseColor 0 1 0
+            baseColor 1 1 0
             roughness 1
             metalness 0
           }
           geometry Box {
-            size 0.05 0.05 0.05
+            size 0.15 0.15 0.002
           }
         }
       ]
-      name "TILE_3(1)"
+      name "TILE_1(3)"
     }
     Solid {
-      translation -2.15 -1.2 0.025
+      translation -2.23 0.39 0.001
       children [
         Shape {
           appearance PBRAppearance {
-            baseColor 0 0 0.8
+            baseColor 1 1 0
             roughness 1
             metalness 0
           }
           geometry Box {
-            size 0.05 0.05 0.05
+            size 0.15 0.15 0.002
           }
         }
       ]
-      name "TILE_4(1)"
+      name "TILE_1(4)"
+    }
+  ]
+}
+Group {
+  children [
+    Solid {
+      translation -2.01 1.11 0.001
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 1 1 0
+            roughness 1
+            metalness 0
+          }
+          geometry Box {
+            size 0.15 0.15 0.002
+          }
+        }
+      ]
+      name "TILE_1(3)"
+    }
+    Solid {
+      translation -2.01 0.87 0.001
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 1 1 0
+            roughness 1
+            metalness 0
+          }
+          geometry Box {
+            size 0.15 0.15 0.002
+          }
+        }
+      ]
+      name "TILE_1(4)"
+    }
+    Solid {
+      translation -2.01 0.63 0.001
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 1 1 0
+            roughness 1
+            metalness 0
+          }
+          geometry Box {
+            size 0.15 0.15 0.002
+          }
+        }
+      ]
+      name "TILE_1(4)"
+    }
+    Solid {
+      translation -2.01 0.39 0.001
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 1 1 0
+            roughness 1
+            metalness 0
+          }
+          geometry Box {
+            size 0.15 0.15 0.002
+          }
+        }
+      ]
+      name "TILE_1(4)"
     }
   ]
 }
