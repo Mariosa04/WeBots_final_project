@@ -6,7 +6,7 @@ from controller import Robot
 
 
 PLATFORM_SIDE1_POS = (-0.03, 0.0)
-PLATFORM_SIDE2_POS = (0.03, 0.0)
+PLATFORM_SIDE2_POS = (0.055, 0.0)
 CARRY_POSE = [0.0, -0.35, -0.95, -0.80, 0.0]
 
 
