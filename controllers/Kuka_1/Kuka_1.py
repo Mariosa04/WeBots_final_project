@@ -34,6 +34,14 @@ CUBE_APPROACH_ANGLE = math.pi
 DEST_APPROACH_ANGLE = 0.0
 CARRY_POSE = [0.0, -0.35, -0.95, -0.80, 0.0]
 
+CUBES_PER_TRIP = 2
+PLATFORM_LANES = [0.10, -0.10]
+PLATE_HIGH_POSE = [0.0, 0.678, 0.682, 1.74, 0.0]
+PLATE_LOW_POSE = [0.0, 0.92, 0.42, 1.78, 0.0]
+PLATE_TILT_HIGH_POSE = [0.0, 0.117, 1.424, 1.077, 0.0]
+PLATE_TILT_LOW_POSE = [0.0, 0.16, 1.728, 0.73, 0.0]
+SIDE2_PICK_POSE = [0.0, -0.383, -0.931, -0.78, 0.0]
+
 
 class Kuka1Controller(Node):
     def __init__(self):
@@ -154,7 +162,7 @@ class Kuka1Controller(Node):
         self.open_gripper()
         self.step_sim(15)
         self.set_arm_pose([0.0, -0.35, -0.95, -0.80, 0.0], wait_steps=60)
-        self.set_arm_pose([0.0, -0.45, -1.05, -0.80, 0.0], wait_steps=60)
+        self.set_arm_pose(SIDE2_PICK_POSE, wait_steps=60)
         self.close_gripper()
         self.set_arm_pose(CARRY_POSE, wait_steps=60)
         for motor in self.arm:
@@ -168,6 +176,32 @@ class Kuka1Controller(Node):
         self.open_gripper()
         self.step_sim(15)
         self.set_arm_pose([0.0, 0.0, 0.0, 0.0, 0.0], wait_steps=70)
+        for motor in self.arm:
+            motor.setVelocity(1.5)
+
+    def load_on_plate(self, high_pose=PLATE_HIGH_POSE, low_pose=PLATE_LOW_POSE):
+        for motor in self.arm:
+            motor.setVelocity(1.0)
+        self.set_arm_pose([0.0, 0.0, 0.0, 0.0, 0.0], wait_steps=60)
+        self.set_arm_pose(high_pose, wait_steps=70)
+        self.set_arm_pose(low_pose, wait_steps=40)
+        self.open_gripper()
+        self.step_sim(15)
+        self.set_arm_pose(high_pose, wait_steps=40)
+        self.set_arm_pose([0.0, 0.0, 0.0, 0.0, 0.0], wait_steps=70)
+        for motor in self.arm:
+            motor.setVelocity(1.5)
+
+    def take_from_plate(self):
+        for motor in self.arm:
+            motor.setVelocity(1.0)
+        self.open_gripper()
+        self.set_arm_pose(PLATE_HIGH_POSE, wait_steps=70)
+        self.set_arm_pose(PLATE_LOW_POSE, wait_steps=40)
+        self.close_gripper()
+        self.set_arm_pose(PLATE_HIGH_POSE, wait_steps=40)
+        self.set_arm_pose([0.0, 0.0, 0.0, 0.0, 0.0], wait_steps=70)
+        self.set_arm_pose(CARRY_POSE, wait_steps=60)
         for motor in self.arm:
             motor.setVelocity(1.5)
 
@@ -220,6 +254,29 @@ class Kuka1Controller(Node):
                 speed = min(6.0, max(0.2, distance * 6.0))
                 self.set_wheels_velocity(speed, 0.0, omega)
 
+    def dock_at(self, target_x, target_y, target_angle, tolerance=0.004):
+        self.move_to(target_x, target_y, tolerance=0.012)
+        self.turn_to(target_angle, tolerance=0.02)
+        while self.step_sim(1):
+            pos = self.gps.getValues()
+            heading = self.get_heading()
+            dx = target_x - pos[0]
+            dy = target_y - pos[1]
+            angle_diff = math.atan2(
+                math.sin(target_angle - heading),
+                math.cos(target_angle - heading),
+            )
+            if math.hypot(dx, dy) < tolerance and abs(angle_diff) < 0.01:
+                self.set_wheels_velocity(0.0, 0.0, 0.0)
+                break
+            forward = dx * math.cos(heading) + dy * math.sin(heading)
+            right = dx * math.sin(heading) - dy * math.cos(heading)
+            self.set_wheels_velocity(
+                max(-1.0, min(1.0, forward * 15.0)),
+                max(-1.0, min(1.0, right * 15.0)),
+                max(-1.0, min(1.0, angle_diff * 6.0)),
+            )
+
     def read_color_matrix(self):
         colors = []
         for idx, (mx, my) in enumerate(MATRIX_POSITIONS, start=1):
@@ -237,25 +294,36 @@ class Kuka1Controller(Node):
         self.get_logger().info(f'[kuka_1] cubes order: {cube_order}')
         self.get_logger().info(f'[kuka_1] cube destination: {dest_order}')
 
+        tasks = []
         for cube_color, dest_color in zip(cube_order, dest_order):
             if cube_color not in CUBE_POSITIONS or dest_color not in DEST_POSITIONS:
                 self.get_logger().error(f'unknown color: {cube_color} -> {dest_color}')
                 continue
+            tasks.append((cube_color, dest_color))
 
-            self.get_logger().info(f'[kuka_1] picking cube ({cube_color})')
-            self.move_to(*CUBE_POSITIONS[cube_color], tolerance=0.012)
-            self.turn_to(CUBE_APPROACH_ANGLE, tolerance=0.01)
-            self.pick_cube()
+        for i in range(0, len(tasks), CUBES_PER_TRIP):
+            trip = tasks[i:i + CUBES_PER_TRIP]
+            colors = ','.join(cube_color for cube_color, _ in trip)
+            last = len(trip) - 1
 
-            self.get_logger().info('[kuka_1] placing cube on platform')
+            for n, (cube_color, _) in enumerate(trip):
+                self.get_logger().info(f'[kuka_1] picking cube ({cube_color})')
+                self.dock_at(*CUBE_POSITIONS[cube_color], CUBE_APPROACH_ANGLE)
+                self.pick_cube()
+                if n < last:
+                    self.load_on_plate()
+
+            self.get_logger().info(f'[kuka_1] placing ({colors}) on platform')
             self.move_to(-1.35, 0.0, tolerance=0.05)
-            self.move_to(*PLATFORM_DROP_POS, tolerance=0.012)
-            self.turn_to(PLATFORM_DROP_ANGLE, tolerance=0.01)
-            self.place_on_platform()
+            for n in range(last, -1, -1):
+                self.dock_at(PLATFORM_DROP_POS[0], PLATFORM_LANES[n], PLATFORM_DROP_ANGLE)
+                if n < last:
+                    self.take_from_plate()
+                self.place_on_platform()
 
             self.kuka2_ready = False
             msg = String()
-            msg.data = f'CUBE_READY:{cube_color}'
+            msg.data = f'CUBES_READY:{colors}'
             self.pub_to_kuka2.publish(msg)
 
             self.move_to(*PASSAGE_SIDE1)
@@ -267,13 +335,20 @@ class Kuka1Controller(Node):
                 if not self.step_sim(1):
                     return
 
-            self.get_logger().info(f'[kuka_1] receiving ({cube_color}) from Side 2')
-            self.pick_from_platform_side2()
+            self.get_logger().info(f'[kuka_1] receiving ({colors}) from Side 2')
+            for n in range(last, -1, -1):
+                self.dock_at(PLATFORM_PICK_POS[0], PLATFORM_LANES[n], PLATFORM_PICK_ANGLE)
+                self.pick_from_platform_side2()
+                if n > 0:
+                    self.load_on_plate(PLATE_TILT_HIGH_POSE, PLATE_TILT_LOW_POSE)
 
-            self.get_logger().info(f'[kuka_1] placing cube on ({dest_color}) zone')
-            self.move_to(*DEST_POSITIONS[dest_color], tolerance=0.02)
-            self.turn_to(DEST_APPROACH_ANGLE, tolerance=0.02)
-            self.place_on_ground()
+            for n, (cube_color, dest_color) in enumerate(trip):
+                self.get_logger().info(f'[kuka_1] placing cube ({cube_color}) on ({dest_color}) zone')
+                self.move_to(*DEST_POSITIONS[dest_color], tolerance=0.02)
+                self.turn_to(DEST_APPROACH_ANGLE, tolerance=0.02)
+                if n > 0:
+                    self.take_from_plate()
+                self.place_on_ground()
 
             self.move_to(*PASSAGE_SIDE2)
             self.move_to(*PASSAGE_SIDE1)
