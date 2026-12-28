@@ -41,7 +41,13 @@ class Kuka2Controller(Node):
     def on_kuka1_msg(self, msg):
         if msg.data.startswith('CUBE_READY:'):
             self.pending_cube = msg.data.split(':')[1]
-            self.get_logger().info(f'[kuka_2] signal arrived : {self.pending_cube}')
+            self.get_logger().info(f'[ROS] [kuka_2] received from kuka_1: "{msg.data}"')
+        elif msg.data == 'TASK_COMPLETE':
+            reply = String()
+            reply.data = 'TASK_COMPLETE_ACK'
+            self.pub_to_kuka1.publish(reply)
+            self.get_logger().info(f'[ROS] [kuka_2] sent to kuka_1: "{reply.data}"')
+            self.get_logger().info('[ROS] [kuka_2] task completion confirmed')
 
     def step_sim(self, steps=1):
         for _ in range(steps):
@@ -161,7 +167,7 @@ class Kuka2Controller(Node):
                 reply = String()
                 reply.data = f'READY_ON_SIDE2:{color}'
                 self.pub_to_kuka1.publish(reply)
-                self.get_logger().info(f'[kuka_2] cube ({color}) is on the other side')
+                self.get_logger().info(f'[ROS] [kuka_2] sent to kuka_1: "{reply.data}"')
 
 
 def main():

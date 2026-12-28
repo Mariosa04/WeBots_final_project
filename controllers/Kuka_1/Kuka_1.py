@@ -46,6 +46,7 @@ class Kuka1Controller(Node):
             String, '/kuka2_to_kuka1', self.on_kuka2_reply, 10
         )
         self.kuka2_ready = False
+        self.kuka2_complete_ack = False
 
         self.gps = self.robot.getDevice('gps')
         self.gps.enable(self.timestep)
@@ -93,9 +94,11 @@ class Kuka1Controller(Node):
         return best_color if counts[best_color] > 5 else 'unknown'
 
     def on_kuka2_reply(self, msg):
-        self.get_logger().info(f'[kuka_1] received from kuka_2: "{msg.data}"')
+        self.get_logger().info(f'[ROS] [kuka_1] received from kuka_2: "{msg.data}"')
         if msg.data.startswith('READY_ON_SIDE2:'):
             self.kuka2_ready = True
+        elif msg.data == 'TASK_COMPLETE_ACK':
+            self.kuka2_complete_ack = True
 
     def step_sim(self, steps=1):
         for _ in range(steps):
@@ -257,6 +260,7 @@ class Kuka1Controller(Node):
             msg = String()
             msg.data = f'CUBE_READY:{cube_color}'
             self.pub_to_kuka2.publish(msg)
+            self.get_logger().info(f'[ROS] [kuka_1] sent to kuka_2: "{msg.data}"')
 
             self.move_to(*PASSAGE_SIDE1)
             self.move_to(*PASSAGE_SIDE2)
@@ -278,7 +282,17 @@ class Kuka1Controller(Node):
             self.move_to(*PASSAGE_SIDE2)
             self.move_to(*PASSAGE_SIDE1)
 
-        self.get_logger().info('[kuka_1] all cubes arrived!')
+        self.get_logger().info('[ROS] [kuka_1] all cubes arrived; notifying kuka_2')
+        msg = String()
+        msg.data = 'TASK_COMPLETE'
+        self.pub_to_kuka2.publish(msg)
+        self.get_logger().info(f'[ROS] [kuka_1] sent to kuka_2: "{msg.data}"')
+
+        while not self.kuka2_complete_ack:
+            if not self.step_sim(1):
+                return
+
+        self.get_logger().info('[ROS] [kuka_1] kuka_2 confirmed task completion')
         while self.step_sim(1):
             pass
 
