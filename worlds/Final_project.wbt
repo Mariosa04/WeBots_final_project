@@ -37,7 +37,7 @@ WorldInfo {
 }
 Viewpoint {
   orientation 0.1445742613423476 -0.11293127681243581 -0.983028387013736 4.451257001643618
-  position -0.6599338120214332 -6.238328788048543 1.8553026239364137
+  position 1.2265017910466605 -5.785007051027094 1.7989966792668648
 }
 TexturedBackground {
 }
@@ -110,14 +110,14 @@ Group {
       boundingObject Box {
         size 0.035 0.035 0.035
       }
-    physics Physics {
-      density -1
-      mass 0.15
-      damping Damping {
-        linear 0.5
-        angular 0.5
+      physics Physics {
+        density -1
+        mass 0.15
+        damping Damping {
+          linear 0.5
+          angular 0.5
+        }
       }
-}
     }
     Solid {
       translation -2.15 -0.6 0.0175
@@ -164,14 +164,14 @@ Group {
       boundingObject Box {
         size 0.035 0.035 0.035
       }
-    physics Physics {
-    density -1
-    mass 0.15
-    damping Damping {
-      linear 0.5
-      angular 0.5
-    }
-}
+      physics Physics {
+        density -1
+        mass 0.15
+        damping Damping {
+          linear 0.5
+          angular 0.5
+        }
+      }
     }
     Solid {
       translation -2.15 -1.2 0.0175
@@ -192,13 +192,13 @@ Group {
         size 0.035 0.035 0.035
       }
       physics Physics {
-      density -1
-      mass 0.15
-      damping Damping {
-        linear 0.5
-        angular 0.5
+        density -1
+        mass 0.15
+        damping Damping {
+          linear 0.5
+          angular 0.5
+        }
       }
-    }
     }
   ]
 }
@@ -206,22 +206,6 @@ Group {
   children [
     Solid {
       translation -2.23 1.11 0.001
-      children [
-        Shape {
-          appearance PBRAppearance {
-            baseColor 0 1 0
-            roughness 1
-            metalness 0
-          }
-          geometry Box {
-            size 0.15 0.15 0.002
-          }
-        }
-      ]
-      name "TILE_1(1)"
-    }
-    Solid {
-      translation -2.23 0.87 0.001
       children [
         Shape {
           appearance PBRAppearance {
@@ -234,10 +218,10 @@ Group {
           }
         }
       ]
-      name "TILE_1(2)"
+      name "color8"
     }
     Solid {
-      translation -2.23 0.63 0.001
+      translation -2.23 0.87 0.001
       children [
         Shape {
           appearance PBRAppearance {
@@ -250,7 +234,23 @@ Group {
           }
         }
       ]
-      name "TILE_1(3)"
+      name "color7"
+    }
+    Solid {
+      translation -2.23 0.63 0.001
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 1 0
+            roughness 1
+            metalness 0
+          }
+          geometry Box {
+            size 0.15 0.15 0.002
+          }
+        }
+      ]
+      name "color6"
     }
     Solid {
       translation -2.23 0.39 0.001
@@ -266,7 +266,7 @@ Group {
           }
         }
       ]
-      name "TILE_1(4)"
+      name "color5"
     }
   ]
 }
@@ -277,7 +277,7 @@ Group {
       children [
         Shape {
           appearance PBRAppearance {
-            baseColor 0 1 0
+            baseColor 1 1 0
             roughness 1
             metalness 0
           }
@@ -286,7 +286,7 @@ Group {
           }
         }
       ]
-      name "TILE_1(3)"
+      name "color4"
     }
     Solid {
       translation -2.01 0.87 0.001
@@ -302,10 +302,26 @@ Group {
           }
         }
       ]
-      name "TILE_1(4)"
+      name "color3"
     }
     Solid {
       translation -2.01 0.63 0.001
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 1 0
+            roughness 1
+            metalness 0
+          }
+          geometry Box {
+            size 0.15 0.15 0.002
+          }
+        }
+      ]
+      name "color2"
+    }
+    Solid {
+      translation -2.01 0.39 0.001
       children [
         Shape {
           appearance PBRAppearance {
@@ -318,23 +334,7 @@ Group {
           }
         }
       ]
-      name "TILE_1(4)"
-    }
-    Solid {
-      translation -2.01 0.39 0.001
-      children [
-        Shape {
-          appearance PBRAppearance {
-            baseColor 1 1 0
-            roughness 1
-            metalness 0
-          }
-          geometry Box {
-            size 0.15 0.15 0.002
-          }
-        }
-      ]
-      name "TILE_1(4)"
+      name "color1"
     }
   ]
 }
